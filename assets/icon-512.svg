@@ -1,0 +1,16 @@
+<svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+  <!-- Background circle -->
+  <circle cx="256" cy="256" r="256" fill="#0A0F1E"/>
+
+  <!-- Shield/Book shape with rounded corners -->
+  <path d="M 160 107 L 352 107 Q 374 107 374 129 L 374 267 Q 374 373 256 427 Q 138 373 138 267 L 138 129 Q 138 107 160 107 Z" fill="#F0B429"/>
+
+  <!-- Inner shield/book frame (slightly darker gold) -->
+  <path d="M 173 133 L 339 133 Q 356 133 356 150 L 356 267 Q 356 360 256 405 Q 156 360 156 267 L 156 150 Q 156 133 173 133 Z" fill="none" stroke="#0A0F1E" stroke-width="5"/>
+
+  <!-- FQ text initials -->
+  <text x="256" y="320" font-size="150" font-weight="bold" text-anchor="middle" fill="#0A0F1E" font-family="Arial, sans-serif">FQ</text>
+
+  <!-- Subtle accent line -->
+  <line x1="186" y1="200" x2="326" y2="200" stroke="#0A0F1E" stroke-width="4" opacity="0.5"/>
+</svg>

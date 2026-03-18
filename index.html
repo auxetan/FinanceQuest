@@ -1,0 +1,2942 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FinanceQuest - Finance Ludique</title>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* THEME VARIABLES */
+        html[data-theme="light"] {
+            --bg-primary: #FFFFFF;
+            --bg-secondary: #F7F7F7;
+            --bg-tertiary: #F0F0F0;
+            --accent-primary: #58CC02;
+            --accent-primary-shadow: #4CAF00;
+            --accent-gold: #FFC800;
+            --accent-gold-shadow: #E5A700;
+            --accent-locked: #E5E5E5;
+            --accent-locked-shadow: #CECECE;
+            --text-primary: #4B4B4B;
+            --text-secondary: #AFAFAF;
+            --text-on-accent: #FFFFFF;
+            --border-color: #E5E5E5;
+            --success: #58CC02;
+            --error: #FF4B4B;
+            --info: #1CB0F6;
+        }
+
+        html[data-theme="dark"] {
+            --bg-primary: #131F24;
+            --bg-secondary: #1B2B31;
+            --bg-tertiary: #253540;
+            --accent-primary: #58CC02;
+            --accent-primary-shadow: #4CAF00;
+            --accent-gold: #FFC800;
+            --accent-gold-shadow: #E5A700;
+            --accent-locked: #4B4B4B;
+            --accent-locked-shadow: #3B3B3B;
+            --text-primary: #FFFFFF;
+            --text-secondary: #AFAFAF;
+            --text-on-accent: #FFFFFF;
+            --border-color: #3B3B3B;
+            --success: #58CC02;
+            --error: #FF4B4B;
+            --info: #1CB0F6;
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            transition: background 0.3s ease, color 0.3s ease;
+        }
+
+        html, body {
+            height: 100%;
+        }
+
+        #app {
+            max-width: 480px;
+            margin: 0 auto;
+            background: var(--bg-primary);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .page {
+            display: none;
+            flex: 1;
+            overflow-y: auto;
+            padding: 0;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        .page.active {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .page-content {
+            flex: 1;
+            padding: 20px;
+            padding-bottom: 100px;
+            overflow-y: auto;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+
+        @keyframes bounceIn {
+            0% { transform: scale(0); opacity: 0; }
+            60% { transform: scale(1.1); opacity: 1; }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-8px); }
+            40% { transform: translateX(8px); }
+            60% { transform: translateX(-4px); }
+            80% { transform: translateX(4px); }
+        }
+
+        @keyframes confettiFall {
+            0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(200px) rotate(720deg); opacity: 0; }
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(0) translateX(0); opacity: 1; }
+            100% { transform: translateY(-40px) translateX(20px); opacity: 0; }
+        }
+
+        .xp-flyout {
+            position: fixed;
+            font-size: 20px;
+            font-weight: 800;
+            color: var(--accent-gold);
+            pointer-events: none;
+            animation: floatUp 1.5s ease-out forwards;
+            z-index: 2100;
+        }
+
+        /* ============ HOME PAGE ============ */
+        .home-header {
+            background: var(--bg-secondary);
+            padding: 24px 20px;
+            text-align: center;
+        }
+
+        .greeting {
+            font-size: 32px;
+            font-weight: 800;
+            margin-bottom: 8px;
+            background: linear-gradient(135deg, #58CC02 0%, #FFC800 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .greeting-subtitle {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-bottom: 24px;
+        }
+
+        .streak-card {
+            background: linear-gradient(135deg, #FF6B6B 0%, #FF8C42 100%);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            box-shadow: 0 8px 20px rgba(255, 107, 107, 0.25), 0 0 30px rgba(255, 107, 107, 0.15);
+            color: white;
+            transition: transform 0.2s ease;
+        }
+
+        .streak-card:hover {
+            transform: scale(1.02);
+        }
+
+        .streak-icon {
+            font-size: 40px;
+            flex-shrink: 0;
+        }
+
+        .streak-content h3 {
+            font-size: 14px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .streak-content p {
+            font-size: 12px;
+            opacity: 0.9;
+        }
+
+        .progress-ring-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            width: 120px;
+            height: 120px;
+            margin: 0 auto 24px;
+        }
+
+        .progress-ring {
+            transform: rotate(-90deg);
+            width: 120px;
+            height: 120px;
+        }
+
+        .progress-ring-circle {
+            stroke-dasharray: 339.29;
+            stroke-dashoffset: 0;
+            transition: stroke-dashoffset 0.5s ease;
+            transform-origin: 50% 50%;
+        }
+
+        .progress-ring-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+        }
+
+        .progress-ring-value {
+            font-size: 28px;
+            font-weight: 800;
+            color: var(--accent-primary);
+        }
+
+        .progress-ring-label {
+            font-size: 11px;
+            color: var(--text-secondary);
+            font-weight: 600;
+        }
+
+        .daily-goal {
+            background: var(--bg-secondary);
+            border-radius: 16px;
+            padding: 16px 20px;
+            margin-bottom: 24px;
+            transition: transform 0.2s ease;
+        }
+
+        .daily-goal:hover {
+            transform: scale(1.02);
+        }
+
+        .daily-goal-label {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: var(--bg-tertiary);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #58CC02 0%, #FFC800 100%);
+            transition: width 0.3s ease;
+        }
+
+        .btn-primary {
+            background: var(--accent-primary);
+            color: var(--text-on-accent);
+            border: none;
+            border-radius: 16px;
+            padding: 16px 24px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 6px 0 var(--accent-primary-shadow);
+            transition: all 0.1s ease;
+            font-family: 'Nunito', sans-serif;
+        }
+
+        .btn-primary:active {
+            transform: translateY(6px);
+            box-shadow: 0 0 0 var(--accent-primary-shadow);
+        }
+
+        .btn-primary:hover {
+            opacity: 0.95;
+        }
+
+        .home-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 24px;
+        }
+
+        .home-actions button {
+            flex: 1;
+        }
+
+        /* ============ SKILL PATH (LEARN PAGE) ============ */
+        .learn-content {
+            padding: 20px;
+            padding-bottom: 100px;
+        }
+
+        .skill-path-container {
+            max-width: 480px;
+            margin: 0 auto;
+        }
+
+        .category-section {
+            margin-bottom: 48px;
+        }
+
+        .category-banner {
+            color: var(--text-on-accent);
+            border-radius: 12px;
+            padding: 12px 16px;
+            margin-bottom: 40px;
+            font-size: 16px;
+            font-weight: 700;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            position: relative;
+        }
+
+        .category-banner::after {
+            content: '👑';
+            position: absolute;
+            bottom: -24px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 20px;
+            opacity: 0.3;
+        }
+
+        .skill-path {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0;
+        }
+
+        .path-line {
+            position: absolute;
+            left: 50%;
+            top: 50px;
+            bottom: -30px;
+            width: 2px;
+            background: var(--border-color);
+            transform: translateX(-50%);
+            z-index: 0;
+            display: none;
+        }
+
+        .connector-svg {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .path-node {
+            position: relative;
+            z-index: 1;
+            margin-bottom: 32px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            animation: bounceIn 0.5s ease-out;
+        }
+
+        .path-node:nth-child(odd) {
+            align-self: flex-start;
+            margin-left: 25%;
+        }
+
+        .path-node:nth-child(even) {
+            align-self: flex-end;
+            margin-right: 25%;
+        }
+
+        .node-circle {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+            font-size: 36px;
+            font-weight: 700;
+            position: relative;
+            flex-shrink: 0;
+            box-shadow: 0 8px 0 var(--accent-primary-shadow), 0 12px 24px rgba(0, 0, 0, 0.1);
+        }
+
+        .node-circle.completed {
+            background: var(--accent-primary);
+            color: var(--text-on-accent);
+        }
+
+        .node-circle.completed:hover {
+            transform: scale(1.08);
+        }
+
+        .node-circle.current {
+            background: var(--accent-gold);
+            color: var(--text-on-accent);
+            box-shadow: 0 8px 0 var(--accent-gold-shadow), 0 0 20px rgba(255, 200, 0, 0.4), 0 12px 24px rgba(0, 0, 0, 0.1);
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        .node-circle.locked {
+            background: var(--accent-locked);
+            color: var(--text-secondary);
+            box-shadow: 0 8px 0 var(--accent-locked-shadow), 0 12px 24px rgba(0, 0, 0, 0.05);
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        .node-circle:active:not(.locked) {
+            transform: translateY(8px);
+            box-shadow: 0 0 0 var(--accent-primary-shadow);
+        }
+
+        .node-label {
+            font-size: 11px;
+            font-weight: 700;
+            text-align: center;
+            color: var(--text-secondary);
+            margin-top: 8px;
+            max-width: 80px;
+            word-break: break-word;
+            line-height: 1.2;
+        }
+
+        .node-badge {
+            position: absolute;
+            bottom: -6px;
+            right: -6px;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 3px solid var(--bg-primary);
+            z-index: 2;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        .completed-badge {
+            background: #58CC02;
+            animation: bounceIn 0.6s ease-out;
+        }
+
+        .locked-badge {
+            background: #AFAFAF;
+        }
+
+        .node-tooltip {
+            position: absolute;
+            bottom: -40px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            padding: 8px 14px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 600;
+            white-space: nowrap;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease;
+            z-index: 10;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .node-circle:hover .node-tooltip {
+            opacity: 1;
+        }
+
+        /* ============ LESSON PAGE ============ */
+        .lesson-header {
+            background: var(--bg-primary);
+            padding: 12px 20px;
+            border-radius: 0;
+            margin-bottom: 0;
+            position: relative;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .lesson-header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .hearts-container {
+            display: flex;
+            gap: 4px;
+            align-items: center;
+        }
+
+        .heart {
+            font-size: 18px;
+            animation: heartBeat 0.3s ease;
+        }
+
+        .heart.lost {
+            animation: heartFade 0.4s ease forwards;
+        }
+
+        @keyframes heartBeat {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+
+        @keyframes heartFade {
+            0% { opacity: 1; transform: scale(1); }
+            100% { opacity: 0; transform: scale(0.5); }
+        }
+
+        .lesson-close-btn {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--text-primary);
+            padding: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.2s ease;
+        }
+
+        .lesson-close-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .lesson-progress {
+            margin-bottom: 0;
+        }
+
+        .lesson-progress-bar {
+            width: 100%;
+            height: 12px;
+            background: var(--bg-tertiary);
+            border-radius: 6px;
+            overflow: hidden;
+            margin-top: 12px;
+        }
+
+        .lesson-progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-primary) 0%, var(--accent-gold) 100%);
+            transition: width 0.3s ease;
+            border-radius: 6px;
+        }
+
+        .lesson-title {
+            font-size: 24px;
+            font-weight: 800;
+            margin-bottom: 8px;
+            color: var(--text-primary);
+        }
+
+        .lesson-subtitle {
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        .lesson-content {
+            padding: 20px;
+            padding-bottom: 120px;
+        }
+
+        .lesson-bottom-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            max-width: 480px;
+            margin: 0 auto;
+            background: var(--accent-primary);
+            padding: 16px 20px;
+            display: none;
+            z-index: 100;
+            box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .lesson-bottom-bar.show {
+            display: block;
+        }
+
+        .lesson-bottom-bar button {
+            width: 100%;
+        }
+
+        .theory-section {
+            background: var(--bg-secondary);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .theory-section h2 {
+            font-size: 18px;
+            font-weight: 800;
+            margin-bottom: 12px;
+            color: var(--accent-primary);
+        }
+
+        .theory-section p {
+            font-size: 14px;
+            line-height: 1.7;
+            color: var(--text-primary);
+            margin-bottom: 12px;
+        }
+
+        .definition-box {
+            background: var(--bg-tertiary);
+            border-left: 4px solid var(--accent-primary);
+            padding: 12px;
+            border-radius: 8px;
+            margin: 12px 0;
+            font-size: 13px;
+            font-style: italic;
+        }
+
+        .key-terms {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .term-badge {
+            background: var(--accent-primary);
+            color: var(--text-on-accent);
+            padding: 6px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .exercise-card {
+            background: var(--bg-secondary);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 16px;
+            border: 2px solid var(--border-color);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .exercise-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .exercise-question {
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 16px;
+            color: var(--text-primary);
+        }
+
+        .exercise-options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option-btn {
+            background: white;
+            border: 2px solid #CCCCCC;
+            border-radius: 12px;
+            padding: 14px 16px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: var(--text-primary);
+            text-align: left;
+            font-family: 'Nunito', sans-serif;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .option-letter {
+            min-width: 24px;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #F0F0F0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .option-btn:hover {
+            border-color: #84D8FF;
+            background: white;
+        }
+
+        .option-btn.selected {
+            background: white;
+            border-color: #84D8FF;
+            border-width: 3px;
+        }
+
+        .option-btn.selected .option-letter {
+            background: #84D8FF;
+            color: white;
+        }
+
+        .option-btn.correct {
+            background: #D7FFB8;
+            border-color: #58CC02;
+            border-width: 3px;
+        }
+
+        .option-btn.correct .option-letter {
+            background: #58CC02;
+            color: white;
+        }
+
+        .option-btn.incorrect {
+            background: #FFDFE0;
+            border-color: #FF4B4B;
+            border-width: 3px;
+            animation: shake 0.5s ease;
+        }
+
+        .option-btn.incorrect .option-letter {
+            background: #FF4B4B;
+            color: white;
+        }
+
+        .exercise-result {
+            background: var(--bg-secondary);
+            border-radius: 16px;
+            padding: 20px;
+            margin-top: 16px;
+            display: none;
+        }
+
+        .exercise-result.show {
+            display: block;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        .answer-sheet {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            max-width: 480px;
+            margin: 0 auto;
+            padding: 24px 20px 32px;
+            border-radius: 16px 16px 0 0;
+            transform: translateY(100%);
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            z-index: 3000;
+            box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.15);
+        }
+
+        .answer-sheet.show {
+            transform: translateY(0);
+        }
+
+        .answer-sheet.correct {
+            background: #D7FFB8;
+        }
+
+        .answer-sheet.incorrect {
+            background: #FFDFE0;
+        }
+
+        .answer-sheet-icon {
+            font-size: 48px;
+            text-align: center;
+            margin-bottom: 16px;
+        }
+
+        .answer-sheet-label {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-align: center;
+            margin-bottom: 8px;
+        }
+
+        .answer-sheet-text {
+            font-size: 18px;
+            font-weight: 800;
+            text-align: center;
+            margin-bottom: 16px;
+            color: var(--text-primary);
+        }
+
+        .answer-sheet-explanation {
+            font-size: 14px;
+            line-height: 1.6;
+            color: var(--text-primary);
+            background: rgba(255, 255, 255, 0.6);
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+        }
+
+        .answer-sheet-button {
+            width: 100%;
+            padding: 14px 20px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: 'Nunito', sans-serif;
+            transition: all 0.2s ease;
+        }
+
+        .answer-sheet.correct .answer-sheet-button {
+            background: #58CC02;
+            color: white;
+        }
+
+        .answer-sheet.incorrect .answer-sheet-button {
+            background: #FF4B4B;
+            color: white;
+        }
+
+        .result-icon {
+            font-size: 48px;
+            text-align: center;
+            margin-bottom: 12px;
+        }
+
+        .result-text {
+            text-align: center;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: var(--text-primary);
+        }
+
+        .result-explanation {
+            font-size: 13px;
+            line-height: 1.6;
+            color: var(--text-secondary);
+            margin-top: 12px;
+        }
+
+        /* ============ STATS PAGE ============ */
+        .stats-content {
+            padding: 20px;
+            padding-bottom: 100px;
+        }
+
+        .stat-header {
+            margin-bottom: 24px;
+        }
+
+        .stat-big-number {
+            font-size: 48px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #58CC02 0%, #FFC800 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            color: var(--text-secondary);
+            font-weight: 600;
+        }
+
+        .stat-card {
+            background: var(--bg-secondary);
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 16px;
+            transition: transform 0.2s ease;
+        }
+
+        .stat-card:hover {
+            transform: scale(1.02);
+        }
+
+        .stat-card-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 12px;
+        }
+
+        .stat-bar {
+            background: var(--bg-tertiary);
+            border-radius: 8px;
+            height: 8px;
+            overflow: hidden;
+            margin-bottom: 8px;
+        }
+
+        .stat-bar-fill {
+            height: 100%;
+            transition: width 0.3s ease, background 0.3s ease;
+        }
+
+        .stat-bar-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        /* ============ PROFILE PAGE ============ */
+        .profile-content {
+            padding: 20px;
+            padding-bottom: 100px;
+        }
+
+        .profile-header {
+            text-align: center;
+            margin-bottom: 32px;
+            background: var(--bg-secondary);
+            border-radius: 16px;
+            padding: 24px 20px;
+        }
+
+        .profile-avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #58CC02 0%, #FFC800 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            margin: 0 auto 16px;
+            box-shadow: 0 4px 12px rgba(88, 204, 2, 0.2);
+        }
+
+        .profile-name {
+            font-size: 24px;
+            font-weight: 800;
+            margin-bottom: 4px;
+        }
+
+        .profile-level {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-bottom: 16px;
+        }
+
+        .profile-section {
+            background: var(--bg-secondary);
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 16px;
+            transition: transform 0.2s ease;
+        }
+
+        .profile-section:hover {
+            transform: scale(1.02);
+        }
+
+        .profile-section-title {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 12px;
+        }
+
+        .profile-stat-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .profile-stat-row:last-child {
+            border-bottom: none;
+        }
+
+        .profile-stat-label {
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .profile-stat-value {
+            font-size: 14px;
+            font-weight: 800;
+            color: var(--accent-primary);
+        }
+
+        .theme-toggle {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 0;
+        }
+
+        .toggle-switch {
+            width: 50px;
+            height: 28px;
+            background: var(--bg-tertiary);
+            border: none;
+            border-radius: 14px;
+            cursor: pointer;
+            position: relative;
+            transition: background 0.3s ease;
+        }
+
+        .toggle-switch.active {
+            background: var(--accent-primary);
+        }
+
+        .toggle-slider {
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 24px;
+            height: 24px;
+            background: white;
+            border-radius: 50%;
+            transition: left 0.3s ease;
+        }
+
+        .toggle-switch.active .toggle-slider {
+            left: 24px;
+        }
+
+        .profile-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .btn-secondary {
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            border: 2px solid var(--border-color);
+            border-radius: 16px;
+            padding: 14px 20px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: 'Nunito', sans-serif;
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--accent-primary);
+            color: var(--accent-primary);
+        }
+
+        .btn-danger {
+            background: var(--error);
+            color: white;
+            border: none;
+            border-radius: 16px;
+            padding: 14px 20px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: 'Nunito', sans-serif;
+        }
+
+        .btn-danger:hover {
+            opacity: 0.9;
+        }
+
+        /* ============ BOTTOM NAVIGATION ============ */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            max-width: 480px;
+            margin: 0 auto;
+            background: var(--bg-primary);
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-around;
+            padding: 8px 0;
+            z-index: 1000;
+        }
+
+        .nav-item {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 12px 8px;
+            cursor: pointer;
+            border: none;
+            background: none;
+            color: var(--text-secondary);
+            transition: all 0.2s ease;
+            font-family: 'Nunito', sans-serif;
+            border-radius: 12px;
+            margin: 4px;
+        }
+
+        .nav-item:hover {
+            background: var(--bg-secondary);
+        }
+
+        .nav-item.active {
+            color: var(--info);
+            background: rgba(28, 176, 246, 0.1);
+        }
+
+        .nav-icon {
+            font-size: 24px;
+            margin-bottom: 4px;
+        }
+
+        .nav-label {
+            font-size: 10px;
+            font-weight: 700;
+        }
+
+        /* ============ MODAL ============ */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 2000;
+            max-width: 480px;
+            margin: 0 auto;
+        }
+
+        .modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+            border-radius: 20px;
+            padding: 32px 24px;
+            max-width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: bounceIn 0.5s ease-out;
+        }
+
+        .completion-modal {
+            text-align: center;
+        }
+
+        .completion-emoji {
+            font-size: 64px;
+            margin-bottom: 20px;
+            animation: pulse 1s ease-in-out infinite;
+        }
+
+        .completion-title {
+            font-size: 28px;
+            font-weight: 800;
+            margin-bottom: 16px;
+            background: linear-gradient(135deg, var(--accent-primary) 0%, var(--accent-gold) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .completion-xp {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--accent-gold);
+            margin-bottom: 24px;
+        }
+
+        .star-rating {
+            font-size: 32px;
+            margin: 20px 0;
+            letter-spacing: 8px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .star {
+            transition: transform 0.3s ease;
+        }
+
+        .star.filled {
+            color: var(--accent-gold);
+            animation: bounceIn 0.6s ease-out;
+        }
+
+        .star.empty {
+            color: var(--border-color);
+        }
+
+        .modal-close {
+            float: right;
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--text-secondary);
+            border: none;
+            background: none;
+            padding: 0;
+            width: 28px;
+            height: 28px;
+        }
+
+        .modal-title {
+            font-size: 20px;
+            font-weight: 800;
+            margin-bottom: 16px;
+            clear: both;
+        }
+
+        .matching-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin: 16px 0;
+        }
+
+        .matching-column {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .matching-item {
+            background: white;
+            border: 2px solid #E5E5E5;
+            border-radius: 8px;
+            padding: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            user-select: none;
+            font-size: 14px;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .matching-item:hover {
+            border-color: #84D8FF;
+            background: #F0F8FF;
+        }
+
+        .matching-item.selected {
+            background: #84D8FF;
+            border-color: #84D8FF;
+            color: white;
+        }
+
+        .matching-item.matched {
+            background: #D7FFB8;
+            border-color: #58CC02;
+            pointer-events: none;
+            opacity: 0.6;
+            animation: matchFound 0.4s ease;
+        }
+
+        .matching-item.error {
+            background: #FFDFE0;
+            border-color: #FF4B4B;
+            animation: shake 0.4s ease;
+        }
+
+        @keyframes matchFound {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(0.95); opacity: 0.6; }
+        }
+
+        /* ============ RESPONSIVE ============ */
+        @media (max-width: 480px) {
+            #app {
+                max-width: 100%;
+                border-radius: 0;
+            }
+
+            .bottom-nav {
+                max-width: 100%;
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <!-- HOME PAGE -->
+        <div id="home-page" class="page active">
+            <div class="home-header">
+                <div class="greeting">Bonjour!</div>
+                <div class="greeting-subtitle">Continuez votre apprentissage</div>
+            </div>
+            <div class="page-content">
+                <div class="streak-card">
+                    <div class="streak-icon"><svg width="40" height="40" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C12 2 8 8 8 13c0 2.2 1.8 4 4 4s4-1.8 4-4c0-2 1-5 2-7-1 2-1 4-1 6 0 3.3 2.7 6 6 6-4-3-6-7-6-11 0-3-1-6-3-7z"/><path d="M12 2C12 2 10 7 10 13c0 1.1.9 2 2 2s2-.9 2-2c0-1 .5-3.5 1-5.5-.5 1.5-.5 3-.5 4.5 0 2.2 1.8 4 4 4-2-1.5-3-4-3-6.5 0-2-1-5-2-6z" opacity="0.5"/></svg></div>
+                    <div class="streak-content">
+                        <h3>Série en cours</h3>
+                        <p id="streak-days">0 jour(s) consécutif(s)</p>
+                    </div>
+                </div>
+
+                <div class="daily-goal">
+                    <div class="daily-goal-label">Objectif du jour</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="daily-progress" style="width: 0%"></div>
+                    </div>
+                    <div class="daily-goal-label" style="margin-top: 8px; opacity: 0.7;" id="daily-text">0/5 exercices</div>
+                </div>
+
+                <div id="stats-mini" style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 24px;">
+                    <div class="stat-card">
+                        <div class="stat-label">Niveau</div>
+                        <div style="font-size: 28px; font-weight: 800; color: var(--accent-primary); margin-top: 4px;" id="home-level">1</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">XP Total</div>
+                        <div style="font-size: 28px; font-weight: 800; color: var(--accent-gold); margin-top: 4px;" id="home-xp">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Leçons</div>
+                        <div style="font-size: 28px; font-weight: 800; color: var(--accent-primary); margin-top: 4px;" id="home-lessons">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Exactitude</div>
+                        <div style="font-size: 28px; font-weight: 800; color: #1CB0F6; margin-top: 4px;" id="home-accuracy">0%</div>
+                    </div>
+                </div>
+
+                <button class="btn-primary" onclick="app.goToPage('learn')" style="width: 100%; margin-bottom: 12px;">
+                    Continuer l'apprentissage
+                </button>
+            </div>
+        </div>
+
+        <!-- LEARN PAGE (SKILL PATH) -->
+        <div id="learn-page" class="page">
+            <div class="learn-content">
+                <div style="text-align: center; margin-bottom: 32px;">
+                    <h1 style="font-size: 28px; font-weight: 800; margin-bottom: 4px;">Arbre des compétences</h1>
+                    <p style="color: var(--text-secondary); font-size: 13px;">Explorez les concepts financiers</p>
+                </div>
+                <div id="skill-path-container" class="skill-path-container"></div>
+            </div>
+        </div>
+
+        <!-- LESSON PAGE -->
+        <div id="lesson-page" class="page">
+            <div class="lesson-header">
+                <div class="lesson-header-top">
+                    <button class="lesson-close-btn" onclick="app.goToPage('learn'); app.updateUI();" title="Fermer">✕</button>
+                    <div class="lesson-progress" style="flex: 1; margin: 0 16px;">
+                        <div class="lesson-progress-bar">
+                            <div class="lesson-progress-fill" id="lesson-progress" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    <div class="hearts-container" id="hearts-container"></div>
+                </div>
+                <div style="margin-top: 8px;">
+                    <h1 class="lesson-title" id="lesson-title">Titre de la leçon</h1>
+                    <p class="lesson-subtitle" id="lesson-category">Catégorie</p>
+                </div>
+            </div>
+            <div class="lesson-content" id="lesson-content">
+                <!-- Dynamically filled -->
+            </div>
+            <div class="lesson-bottom-bar" id="lesson-bottom-bar">
+                <button class="btn-primary" onclick="app.submitCurrentAnswer();">Vérifier</button>
+            </div>
+            <div class="answer-sheet" id="answer-sheet">
+                <div class="answer-sheet-icon" id="answer-sheet-icon"></div>
+                <div class="answer-sheet-label" id="answer-sheet-label"></div>
+                <div class="answer-sheet-text" id="answer-sheet-text"></div>
+                <div class="answer-sheet-explanation" id="answer-sheet-explanation" style="display: none;"></div>
+                <button class="answer-sheet-button" id="answer-sheet-button"></button>
+            </div>
+        </div>
+
+        <!-- STATS PAGE -->
+        <div id="stats-page" class="page">
+            <div class="stats-content">
+                <div class="stat-header">
+                    <div class="stat-label">Vos statistiques</div>
+                    <div class="stat-big-number" id="total-xp">0</div>
+                </div>
+
+                <div style="margin-bottom: 24px;">
+                    <div class="stat-card">
+                        <div class="stat-card-title">Niveau</div>
+                        <div style="font-size: 24px; font-weight: 800; color: var(--accent-primary);" id="stats-level">1</div>
+                    </div>
+                </div>
+
+                <div style="margin-bottom: 24px;">
+                    <div class="stat-card-title" style="padding: 0 16px;">Progrès par catégorie</div>
+                    <div id="category-progress"></div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-card-title">Exactitude</div>
+                    <div class="stat-bar">
+                        <div class="stat-bar-fill" id="accuracy-bar" style="width: 0%"></div>
+                    </div>
+                    <div class="stat-bar-label">
+                        <span id="correct-count">0</span>
+                        <span id="accuracy-percent">0%</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PROFILE PAGE -->
+        <div id="profile-page" class="page">
+            <div class="profile-content">
+                <div class="profile-header">
+                    <div class="profile-avatar">👤</div>
+                    <div class="profile-name" id="profile-name">Apprenant</div>
+                    <div class="profile-level" id="profile-level">Niveau 1</div>
+                </div>
+
+                <div class="profile-section">
+                    <div class="profile-section-title">Statistiques</div>
+                    <div class="profile-stat-row">
+                        <span class="profile-stat-label">XP Total</span>
+                        <span class="profile-stat-value" id="profile-xp">0</span>
+                    </div>
+                    <div class="profile-stat-row">
+                        <span class="profile-stat-label">Exos réussis</span>
+                        <span class="profile-stat-value" id="profile-completed">0</span>
+                    </div>
+                    <div class="profile-stat-row">
+                        <span class="profile-stat-label">Série actuelle</span>
+                        <span class="profile-stat-value" id="profile-streak">0 🔥</span>
+                    </div>
+                </div>
+
+                <div class="profile-section">
+                    <div class="profile-section-title">Apparence</div>
+                    <div class="theme-toggle">
+                        <span class="profile-stat-label">Thème sombre</span>
+                        <button class="toggle-switch" id="theme-toggle" onclick="app.toggleTheme()">
+                            <div class="toggle-slider"></div>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="profile-actions">
+                    <button class="btn-secondary" onclick="app.exportProgress()">Exporter le progrès</button>
+                    <button class="btn-danger" onclick="if(confirm('Êtes-vous sûr?')) app.resetProgress()">Réinitialiser la progression</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- BOTTOM NAVIGATION -->
+        <nav class="bottom-nav">
+            <button class="nav-item active" data-page="home" onclick="app.goToPage('home', this)">
+                <div class="nav-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></div>
+                <div class="nav-label">Accueil</div>
+            </button>
+            <button class="nav-item" data-page="learn" onclick="app.goToPage('learn', this)">
+                <div class="nav-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg></div>
+                <div class="nav-label">Apprendre</div>
+            </button>
+            <button class="nav-item" data-page="stats" onclick="app.goToPage('stats', this)">
+                <div class="nav-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></div>
+                <div class="nav-label">Stats</div>
+            </button>
+            <button class="nav-item" data-page="profile" onclick="app.goToPage('profile', this)">
+                <div class="nav-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
+                <div class="nav-label">Profil</div>
+            </button>
+        </nav>
+
+        <!-- MODAL -->
+        <div id="modal-overlay" class="modal" onclick="if(event.target === this) app.hideModal()">
+            <div class="modal-content">
+                <button class="modal-close" onclick="app.hideModal()">×</button>
+                <div id="modal-body"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- DATA SCRIPTS -->
+    <script src="js/config.js"></script>
+    <script src="js/data.js"></script>
+    <script src="js/data-b.js"></script>
+    <script src="js/data-c.js"></script>
+    <script src="js/data-d.js"></script>
+    <script src="js/data-ef.js"></script>
+    <script src="js/data-ghi.js"></script>
+    <script src="js/data-geo.js?v=2"></script>
+
+    <!-- MAIN APP -->
+    <script>
+        const app = {
+            currentPage: 'home',
+            currentLesson: null,
+            currentExerciseIndex: 0,
+            lessonPhase: 'theory', // 'theory' | 'exercise' | 'retry' | 'complete'
+            lessonHearts: 5,
+            failedQuestions: [],
+            mistakesInLesson: 0,
+            correctOnFirstTry: 0,
+            userProgress: {
+                completedNotions: [],
+                currentNotion: null,
+                xp: 0,
+                level: 1,
+                streakDays: 0,
+                completedExercises: 0,
+                correctAnswers: 0,
+                totalAnswered: 0,
+                lastActivityDate: null,
+                dailyGoalMetDays: 0,
+                dailyGoalProgress: 0
+            },
+
+            init() {
+                this.loadProgress();
+                this.renderSkillPath();
+                this.updateUI();
+                this.checkStreak();
+
+                // Set theme from localStorage
+                const theme = localStorage.getItem('theme') || 'light';
+                document.documentElement.setAttribute('data-theme', theme);
+                this.updateThemeToggle();
+            },
+
+            loadProgress() {
+                const saved = localStorage.getItem('financequestProgress');
+                if (saved) {
+                    this.userProgress = JSON.parse(saved);
+                }
+            },
+
+            saveProgress() {
+                localStorage.setItem('financequestProgress', JSON.stringify(this.userProgress));
+            },
+
+            checkStreak() {
+                const lastDate = this.userProgress.lastActivityDate;
+                const today = new Date().toDateString();
+
+                if (lastDate !== today) {
+                    if (lastDate) {
+                        const lastDay = new Date(lastDate);
+                        const currentDay = new Date(today);
+                        const diffDays = (currentDay - lastDay) / (1000 * 60 * 60 * 24);
+
+                        if (diffDays === 1) {
+                            this.userProgress.streakDays++;
+                        } else if (diffDays > 1) {
+                            this.userProgress.streakDays = 1;
+                        }
+                    } else {
+                        this.userProgress.streakDays = 1;
+                    }
+
+                    this.userProgress.lastActivityDate = today;
+                    this.userProgress.dailyGoalProgress = 0;
+                    this.saveProgress();
+                }
+            },
+
+            darkenColor(hex, percent) {
+                const num = parseInt(hex.replace('#', ''), 16);
+                const r = Math.max(0, (num >> 16) - Math.round(2.55 * percent));
+                const g = Math.max(0, ((num >> 8) & 0x00FF) - Math.round(2.55 * percent));
+                const b = Math.max(0, (num & 0x0000FF) - Math.round(2.55 * percent));
+                return '#' + (0x1000000 + r * 0x10000 + g * 0x100 + b).toString(16).slice(1);
+            },
+
+            getTopicIcon(notionId, titleFr) {
+                const icons = {
+                    // Supply/Demand, Market
+                    'offre_demande': '<path d="M3 17l6-6 4 4 8-8"/><path d="M17 7h4v4"/>',
+                    'elasticite': '<path d="M12 2v20M2 12h20"/><circle cx="12" cy="12" r="3"/>',
+                    'pib_pnb': '<rect x="3" y="12" width="4" height="9"/><rect x="10" y="8" width="4" height="13"/><rect x="17" y="4" width="4" height="17"/>',
+                    'inflation': '<path d="M12 2v20"/><path d="M2 12l4-4 4 4 4-4 4 4 4-4"/>',
+                    'cycles_eco': '<circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/>',
+                    'politique_monetaire': '<path d="M12 1v4M12 19v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M1 12h4M19 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>',
+                    // Stocks, Markets
+                    'actions': '<path d="M3 3v18h18"/><path d="M7 17l4-8 4 4 4-6"/>',
+                    'obligations': '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 3v18"/>',
+                    'indices': '<path d="M3 17l6-6 4 4 8-8M21 7v4h-4"/>',
+                    'etf': '<circle cx="8" cy="12" r="5"/><circle cx="16" cy="12" r="5"/>',
+                    'forex': '<path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2"/><path d="M2 12h20M12 2a15 15 0 014 10 15 15 0 01-4 10 15 15 0 01-4-10 15 15 0 014-10"/>',
+                    'crypto': '<path d="M9 8h6M9 16h6M11 3v3M13 3v3M11 18v3M13 18v3M7 8a4 4 0 010 8"/><path d="M17 8a4 4 0 000 8"/>',
+                    'analyse_technique': '<path d="M3 3v18h18"/><path d="M7 12l3-3 3 3 4-6"/>',
+                    'analyse_fondamentale': '<path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8M8 9h2"/>',
+                    // Banking
+                    'compte_bancaire': '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>',
+                    'credit': '<rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="17" cy="12" r="2"/>',
+                    'taux_interet': '<path d="M12 2l3 9h9l-7 5 3 9-8-6-8 6 3-9-7-5h9z"/>',
+                    'epargne': '<path d="M19 5c-1.5 0-2.8 1.4-3 2-3.5-1.4-11-.3-11 5 0 4.2 6 7 8 9.5C15 19 21 16.2 21 12c0-2-1-3.5-2-4"/>',
+                    // Tax
+                    'impot_revenu': '<path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/><path d="M9 15l2 2 4-4"/>',
+                    'tva': '<circle cx="9" cy="9" r="2"/><circle cx="15" cy="15" r="2"/><path d="M7.5 16.5l9-9"/>',
+                    // Law
+                    'regulation': '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/>',
+                    // Corporate Finance
+                    'bilan': '<path d="M3 3h18v18H3z"/><path d="M3 12h18M12 3v18"/>',
+                    'cash_flow': '<path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/>',
+                    // Macro
+                    'dette_publique': '<path d="M3 21h18M3 10h18M5 6l7-3 7 3"/><path d="M4 10v11M8 10v11M12 10v11M16 10v11M20 10v11"/>',
+                    // Advanced
+                    'produits_derives': '<path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>',
+                    // Illegal
+                    'delit_initie': '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>',
+                    // Geography & Culture
+                    'capitales_europe': '<path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2"/><path d="M2 12h20"/><path d="M12 2a15 15 0 014 10 15 15 0 01-4 10 15 15 0 01-4-10 15 15 0 014-10"/><circle cx="12" cy="8" r="1.5" fill="currentColor"/>',
+                    'capitales_monde': '<path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2"/><path d="M2 12h20M12 2a15 15 0 014 10 15 15 0 01-4 10 15 15 0 01-4-10 15 15 0 014-10"/>',
+                    'drapeaux': '<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/>',
+                    'monnaies': '<circle cx="12" cy="12" r="10"/><path d="M12 6v12M8 8h5.5a2.5 2.5 0 010 5H8h6a2.5 2.5 0 010 5H8"/>',
+                    'organisations_intl': '<path d="M3 21h18M3 10h18M5 6l7-3 7 3"/><path d="M4 10v11M8 10v11M12 10v11M16 10v11M20 10v11"/>',
+                    'geographie_physique': '<path d="M3 17l3-3 3 2 4-5 3 3 5-4"/><path d="M3 21h18"/>',
+                    'economie_mondiale': '<rect x="3" y="12" width="3" height="9"/><rect x="8" y="8" width="3" height="13"/><rect x="13" y="5" width="3" height="16"/><rect x="18" y="2" width="3" height="19"/>',
+                    'union_europeenne': '<circle cx="12" cy="12" r="10"/><path d="M12 6l1 2h2l-1.5 1.5.5 2L12 10.5 9.5 11.5l.5-2L8.5 8h2z"/>',
+                    'zones_monetaires': '<circle cx="8" cy="12" r="6"/><circle cx="16" cy="12" r="6"/>',
+                    'commerce_international': '<path d="M5 12h14M12 5l7 7-7 7"/><path d="M19 12H5M12 19l-7-7 7-7"/>',
+                };
+
+                // Try exact match first
+                if (icons[notionId]) {
+                    return `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${icons[notionId]}</svg>`;
+                }
+
+                // Keyword-based fallback by category
+                const title = (titleFr || '').toLowerCase();
+                if (title.includes('banque') || title.includes('crédit') || title.includes('compte')) return `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>`;
+                if (title.includes('impôt') || title.includes('fiscal') || title.includes('taxe') || title.includes('tva')) return `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/><path d="M9 15l2 2 4-4"/></svg>`;
+                if (title.includes('marché') || title.includes('bourse') || title.includes('action') || title.includes('indice')) return `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 17l4-8 4 4 4-6"/></svg>`;
+                if (title.includes('monnaie') || title.includes('monétaire') || title.includes('inflation') || title.includes('taux')) return `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>`;
+                if (title.includes('droit') || title.includes('loi') || title.includes('régul')) return `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/></svg>`;
+                if (title.includes('entreprise') || title.includes('bilan') || title.includes('cash')) return `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h18v18H3z"/><path d="M3 12h18M12 3v18"/></svg>`;
+                if (title.includes('dette') || title.includes('macro') || title.includes('géo')) return `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 014 10 15 15 0 01-4 10 15 15 0 01-4-10 15 15 0 014-10"/></svg>`;
+                if (title.includes('illégal') || title.includes('fraude') || title.includes('blanchiment') || title.includes('délit')) return `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`;
+
+                // Generic fallback: lightbulb
+                return `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 00-4 12.7V17h8v-2.3A7 7 0 0012 2z"/></svg>`;
+            },
+
+            renderSkillPath() {
+                const container = document.getElementById('skill-path-container');
+                container.innerHTML = '';
+
+                if (!window.FinanceData || !window.FinanceData.notions) {
+                    container.innerHTML = '<p style="text-align: center; color: var(--text-secondary);">Chargement des données...</p>';
+                    return;
+                }
+
+                const categories = {};
+                window.FinanceData.notions.forEach(notion => {
+                    if (!categories[notion.category]) {
+                        categories[notion.category] = [];
+                    }
+                    categories[notion.category].push(notion);
+                });
+
+                const categoryOrder = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J'];
+                const catMeta = window.FinanceData.categories || {};
+
+                categoryOrder.forEach(cat => {
+                    if (!categories[cat]) return;
+
+                    const section = document.createElement('div');
+                    section.className = 'category-section';
+
+                    const catColor = catMeta[cat]?.color || '#58CC02';
+                    const catColorShadow = this.darkenColor(catColor, 30);
+
+                    const banner = document.createElement('div');
+                    banner.className = 'category-banner';
+                    banner.style.background = catColor;
+                    banner.style.boxShadow = `0 4px 0 ${catColorShadow}`;
+                    banner.innerHTML = `<span style="margin-right: 8px;">${catMeta[cat]?.icon || '📚'}</span>${catMeta[cat]?.name_fr || 'Catégorie ' + cat}`;
+                    section.appendChild(banner);
+
+                    const pathContainer = document.createElement('div');
+                    pathContainer.className = 'skill-path';
+
+                    categories[cat].forEach((notion, idx) => {
+                        const isCompleted = this.userProgress.completedNotions.includes(notion.id);
+                        const isCurrent = this.userProgress.currentNotion === notion.id;
+                        const isLocked = !isCompleted && !isCurrent && idx > 0 && !this.userProgress.completedNotions.includes(categories[cat][idx - 1]?.id);
+
+                        const node = document.createElement('div');
+                        node.className = 'path-node';
+                        node.style.animationDelay = (idx * 0.08) + 's';
+
+                        const circle = document.createElement('div');
+                        circle.className = 'node-circle';
+
+                        const topicIcon = this.getTopicIcon(notion.id, notion.title_fr);
+
+                        if (isCompleted) {
+                            circle.classList.add('completed');
+                            circle.style.background = catColor;
+                            circle.style.boxShadow = `0 8px 0 ${catColorShadow}, 0 12px 24px rgba(0, 0, 0, 0.1)`;
+                            circle.innerHTML = topicIcon.replace('stroke="currentColor"', 'stroke="white"') + '<div class="node-badge completed-badge"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="4" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg></div>';
+                        } else if (isCurrent) {
+                            circle.classList.add('current');
+                            circle.innerHTML = topicIcon.replace('stroke="currentColor"', 'stroke="white"');
+                        } else if (isLocked) {
+                            circle.classList.add('locked');
+                            circle.innerHTML = topicIcon + '<div class="node-badge locked-badge"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" stroke-linecap="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg></div>';
+                        } else {
+                            circle.classList.add('current');
+                            circle.innerHTML = topicIcon.replace('stroke="currentColor"', 'stroke="white"');
+                        }
+
+                        circle.onclick = () => {
+                            if (!isLocked) {
+                                this.startLesson(notion);
+                            }
+                        };
+
+                        const label = document.createElement('div');
+                        label.className = 'node-label';
+                        label.textContent = notion.title_fr;
+
+                        node.appendChild(circle);
+                        node.appendChild(label);
+                        pathContainer.appendChild(node);
+                    });
+
+                    section.appendChild(pathContainer);
+                    container.appendChild(section);
+                });
+            },
+
+            startLesson(notion) {
+                this.currentLesson = notion;
+                this.currentExerciseIndex = 0;
+                this.lessonPhase = 'theory';
+                this.lessonHearts = 5;
+                this.failedQuestions = [];
+                this.mistakesInLesson = 0;
+                this.correctOnFirstTry = 0;
+                this.userProgress.currentNotion = notion.id;
+                this.saveProgress();
+                this.renderLessonPage();
+                this.goToPage('lesson');
+            },
+
+            renderLessonPage() {
+                const notion = this.currentLesson;
+                document.getElementById('lesson-title').textContent = notion.title_fr;
+
+                const catMeta = window.FinanceData.categories || {};
+                document.getElementById('lesson-category').textContent = catMeta[notion.category]?.name_fr || `Catégorie ${notion.category}`;
+
+                const content = document.getElementById('lesson-content');
+                content.innerHTML = '';
+
+                // Render hearts
+                this.renderHearts();
+
+                // Update progress bar with category color
+                let totalExercises = notion.exercises ? notion.exercises.length : 0;
+                let progressPercent = 0;
+
+                if (this.lessonPhase === 'exercise') {
+                    progressPercent = totalExercises > 0 ? (this.currentExerciseIndex / totalExercises) * 100 : 0;
+                } else if (this.lessonPhase === 'retry') {
+                    const totalToRedo = totalExercises + this.failedQuestions.length;
+                    progressPercent = totalToRedo > 0 ? ((totalExercises + (this.currentExerciseIndex - totalExercises)) / totalToRedo) * 100 : 0;
+                }
+
+                const progressBar = document.getElementById('lesson-progress');
+                progressBar.style.width = progressPercent + '%';
+                const catColor = catMeta[notion.category]?.color || '#58CC02';
+                progressBar.style.background = catColor;
+
+                if (this.lessonPhase === 'theory') {
+                    this.renderTheoryPhase(notion, content);
+                } else if (this.lessonPhase === 'exercise') {
+                    this.renderExercisePhase(notion, content);
+                } else if (this.lessonPhase === 'retry') {
+                    this.renderRetryPhase(notion, content);
+                }
+            },
+
+            renderHearts() {
+                const container = document.getElementById('hearts-container');
+                container.innerHTML = '';
+                for (let i = 0; i < 5; i++) {
+                    const heart = document.createElement('div');
+                    heart.className = 'heart';
+                    heart.textContent = i < this.lessonHearts ? '❤️' : '🩶';
+                    heart.id = `heart-${i}`;
+                    container.appendChild(heart);
+                }
+            },
+
+            renderTheoryPhase(notion, content) {
+                // Theory section
+                const theory = document.createElement('div');
+                theory.className = 'theory-section';
+                theory.innerHTML = `
+                    <h2>📖 Concept</h2>
+                    <p>${notion.definition_fr}</p>
+                    <div class="definition-box">
+                        <strong>À retenir :</strong> ${notion.definition_fr.substring(0, 150)}...
+                    </div>
+                `;
+
+                if (notion.key_terms && notion.key_terms.length > 0) {
+                    const terms = document.createElement('div');
+                    terms.className = 'key-terms';
+                    notion.key_terms.forEach(term => {
+                        const badge = document.createElement('div');
+                        badge.className = 'term-badge';
+                        badge.textContent = term.fr;
+                        terms.appendChild(badge);
+                    });
+                    theory.appendChild(terms);
+                }
+
+                content.appendChild(theory);
+
+                // Begin exercises button
+                if (notion.exercises && notion.exercises.length > 0) {
+                    const btn = document.createElement('button');
+                    btn.className = 'btn-primary';
+                    btn.style.cssText = 'width: 100%; margin-top: 24px;';
+                    btn.textContent = 'Commencer les exercices';
+                    btn.onclick = () => {
+                        this.lessonPhase = 'exercise';
+                        this.currentExerciseIndex = 0;
+                        this.renderLessonPage();
+                    };
+                    content.appendChild(btn);
+                } else {
+                    // No exercises, mark as complete
+                    const btn = document.createElement('button');
+                    btn.className = 'btn-primary';
+                    btn.style.cssText = 'width: 100%; margin-top: 24px;';
+                    btn.textContent = 'Terminer';
+                    btn.onclick = () => this.completeLesson();
+                    content.appendChild(btn);
+                }
+            },
+
+            renderExercisePhase(notion, content) {
+                if (!notion.exercises || notion.exercises.length === 0) {
+                    this.completeLesson();
+                    return;
+                }
+
+                const exerciseIdx = this.currentExerciseIndex;
+                if (exerciseIdx >= notion.exercises.length) {
+                    // Done with first pass — check if we need retry
+                    if (this.failedQuestions.length > 0) {
+                        this.lessonPhase = 'retry';
+                        this.currentExerciseIndex = 0;
+                        this.renderLessonPage();
+                    } else {
+                        this.completeLesson();
+                    }
+                    return;
+                }
+
+                const exercise = notion.exercises[exerciseIdx];
+                const totalExercises = notion.exercises.length;
+
+                // Exercise counter
+                const counter = document.createElement('div');
+                counter.style.cssText = 'font-size: 12px; color: var(--text-secondary); margin-bottom: 16px;';
+                counter.textContent = `Exercice ${exerciseIdx + 1} / ${totalExercises}`;
+                content.appendChild(counter);
+
+                // Render exercise based on type
+                if (exercise.type === 'qcm') {
+                    this.renderQCMExercise(exercise, exerciseIdx, content);
+                } else if (exercise.type === 'vrai_faux') {
+                    this.renderVraiFauxExercise(exercise, exerciseIdx, content);
+                } else if (exercise.type === 'scenario') {
+                    this.renderScenarioExercise(exercise, exerciseIdx, content);
+                } else if (exercise.type === 'calcul') {
+                    this.renderCalculExercise(exercise, exerciseIdx, content);
+                } else if (exercise.type === 'texte_trous') {
+                    this.renderTexteTrousExercise(exercise, exerciseIdx, content);
+                } else if (exercise.type === 'association' || exercise.type === 'matching') {
+                    this.renderAssociationExercise(exercise, exerciseIdx, content);
+                } else if (exercise.type === 'classement' || exercise.type === 'timeline') {
+                    // Render as QCM fallback if it has options, otherwise skip
+                    if (exercise.options && exercise.options.length > 0) {
+                        this.renderQCMExercise(exercise, exerciseIdx, content);
+                    } else {
+                        this.skipToNextExercise(exerciseIdx);
+                    }
+                } else if (exercise.type === 'essai_court') {
+                    // Short essay - render as text input
+                    this.renderTexteTrousExercise({
+                        ...exercise,
+                        question_fr: exercise.question_fr || exercise.question,
+                        blanks: null,
+                        answer_fr: exercise.expectedAnswer || exercise.answer
+                    }, exerciseIdx, content);
+                } else {
+                    // Unknown type - skip gracefully
+                    this.skipToNextExercise(exerciseIdx);
+                }
+            },
+
+            renderQCMExercise(exercise, exerciseIdx, content) {
+                const card = document.createElement('div');
+                card.className = 'exercise-card';
+                card.id = `exercise-${exerciseIdx}`;
+
+                const question = document.createElement('div');
+                question.className = 'exercise-question';
+                question.textContent = exercise.question_fr || exercise.question || '';
+                card.appendChild(question);
+
+                const options = document.createElement('div');
+                options.className = 'exercise-options';
+                exercise.options.forEach((opt, optIdx) => {
+                    const btn = document.createElement('button');
+                    btn.className = 'option-btn';
+                    const letters = ['A', 'B', 'C', 'D', 'E', 'F'];
+                    const letterDiv = document.createElement('div');
+                    letterDiv.className = 'option-letter';
+                    letterDiv.textContent = letters[optIdx] || (optIdx + 1);
+                    btn.appendChild(letterDiv);
+                    const textSpan = document.createElement('span');
+                    textSpan.textContent = typeof opt === 'object' ? (opt.fr || opt.text || JSON.stringify(opt)) : String(opt);
+                    btn.appendChild(textSpan);
+                    btn.onclick = () => this.checkAnswer(exerciseIdx, optIdx, exercise.correct, exercise);
+                    options.appendChild(btn);
+                });
+                card.appendChild(options);
+                content.appendChild(card);
+            },
+
+            renderVraiFauxExercise(exercise, exerciseIdx, content) {
+                const card = document.createElement('div');
+                card.className = 'exercise-card';
+                card.id = `exercise-${exerciseIdx}`;
+
+                const question = document.createElement('div');
+                question.className = 'exercise-question';
+                question.textContent = exercise.question_fr || exercise.statement_fr || exercise.question || '';
+                card.appendChild(question);
+
+                // Determine correct index: answer=true means Vrai(0), answer=false means Faux(1)
+                // Some exercises use 'correct' as index, some use 'answer' as boolean
+                let correctIdx;
+                if (exercise.answer !== undefined && typeof exercise.answer === 'boolean') {
+                    correctIdx = exercise.answer ? 0 : 1;
+                } else if (exercise.correct !== undefined) {
+                    correctIdx = exercise.correct;
+                } else {
+                    correctIdx = exercise.answer ? 0 : 1;
+                }
+
+                const options = document.createElement('div');
+                options.className = 'exercise-options';
+                ['Vrai', 'Faux'].forEach((text, optIdx) => {
+                    const btn = document.createElement('button');
+                    btn.className = 'option-btn';
+                    const letterDiv = document.createElement('div');
+                    letterDiv.className = 'option-letter';
+                    letterDiv.textContent = optIdx === 0 ? 'V' : 'F';
+                    btn.appendChild(letterDiv);
+                    const textSpan = document.createElement('span');
+                    textSpan.textContent = text;
+                    btn.appendChild(textSpan);
+                    btn.onclick = () => this.checkAnswer(exerciseIdx, optIdx, correctIdx, exercise);
+                    options.appendChild(btn);
+                });
+                card.appendChild(options);
+                content.appendChild(card);
+            },
+
+            renderScenarioExercise(exercise, exerciseIdx, content) {
+                const card = document.createElement('div');
+                card.className = 'exercise-card';
+                card.id = `exercise-${exerciseIdx}`;
+
+                const situation = document.createElement('div');
+                situation.className = 'exercise-question';
+                situation.textContent = exercise.situation_fr || exercise.scenario_fr || exercise.question_fr || exercise.question || '';
+                card.appendChild(situation);
+
+                const options = document.createElement('div');
+                options.className = 'exercise-options';
+                const correctIdx = exercise.best !== undefined ? exercise.best : exercise.correct;
+                exercise.options.forEach((opt, optIdx) => {
+                    const btn = document.createElement('button');
+                    btn.className = 'option-btn';
+                    const letters = ['A', 'B', 'C', 'D', 'E', 'F'];
+                    const letterDiv = document.createElement('div');
+                    letterDiv.className = 'option-letter';
+                    letterDiv.textContent = letters[optIdx] || (optIdx + 1);
+                    btn.appendChild(letterDiv);
+                    const textSpan = document.createElement('span');
+                    textSpan.textContent = typeof opt === 'object' ? (opt.fr || opt.text || JSON.stringify(opt)) : String(opt);
+                    btn.appendChild(textSpan);
+                    btn.onclick = () => this.checkAnswer(exerciseIdx, optIdx, correctIdx, exercise);
+                    options.appendChild(btn);
+                });
+                card.appendChild(options);
+                content.appendChild(card);
+            },
+
+            renderCalculExercise(exercise, exerciseIdx, content) {
+                const card = document.createElement('div');
+                card.className = 'exercise-card';
+                card.id = `exercise-${exerciseIdx}`;
+
+                const question = document.createElement('div');
+                question.className = 'exercise-question';
+                question.textContent = exercise.question_fr || exercise.question || '';
+                card.appendChild(question);
+
+                // Some calcul exercises have options (like QCM), others have free input
+                const correctValue = exercise.answer !== undefined ? exercise.answer : exercise.correct;
+
+                if (exercise.options && exercise.options.length > 0) {
+                    // Render as QCM-style with options
+                    const options = document.createElement('div');
+                    options.className = 'exercise-options';
+                    const correctIdx = exercise.correct !== undefined ? exercise.correct : 0;
+                    exercise.options.forEach((opt, optIdx) => {
+                        const btn = document.createElement('button');
+                        btn.className = 'option-btn';
+                        const letters = ['A', 'B', 'C', 'D', 'E', 'F'];
+                        const letterDiv = document.createElement('div');
+                        letterDiv.className = 'option-letter';
+                        letterDiv.textContent = letters[optIdx] || (optIdx + 1);
+                        btn.appendChild(letterDiv);
+                        const textSpan = document.createElement('span');
+                        textSpan.textContent = typeof opt === 'object' ? (opt.fr || opt.text || JSON.stringify(opt)) : String(opt);
+                        btn.appendChild(textSpan);
+                        btn.onclick = () => this.checkAnswer(exerciseIdx, optIdx, correctIdx, exercise);
+                        options.appendChild(btn);
+                    });
+                    card.appendChild(options);
+                } else {
+                    // Free input
+                    const input = document.createElement('input');
+                    input.type = 'number';
+                    input.step = 'any';
+                    input.placeholder = 'Votre réponse';
+                    input.id = `calcul-input-${exerciseIdx}`;
+                    input.style.cssText = 'width: 100%; padding: 14px 16px; margin: 16px 0; border: 2px solid var(--border-color); border-radius: 12px; font-size: 16px; font-family: Nunito, sans-serif; background: var(--bg-primary); color: var(--text-primary);';
+                    card.appendChild(input);
+
+                    const btn = document.createElement('button');
+                    btn.className = 'btn-primary';
+                    btn.style.cssText = 'width: 100%;';
+                    btn.textContent = 'Vérifier';
+                    btn.onclick = () => {
+                        const userAnswer = parseFloat(input.value);
+                        const tolerance = exercise.tolerance || 0.01;
+                        const isCorrect = Math.abs(userAnswer - correctValue) <= tolerance;
+                        this.checkAnswerCalcul(exerciseIdx, isCorrect, exercise, correctValue);
+                    };
+                    card.appendChild(btn);
+                }
+                content.appendChild(card);
+            },
+
+            renderTexteTrousExercise(exercise, exerciseIdx, content) {
+                const card = document.createElement('div');
+                card.className = 'exercise-card';
+                card.id = `exercise-${exerciseIdx}`;
+
+                const questionText = exercise.question_fr || exercise.question || exercise.text_fr || '';
+                const blanks = exercise.blanks || [];
+
+                const question = document.createElement('div');
+                question.className = 'exercise-question';
+                question.textContent = questionText;
+                card.appendChild(question);
+
+                if (blanks.length > 0) {
+                    // Word bank style: show shuffled words to tap
+                    const hint = document.createElement('div');
+                    hint.style.cssText = 'font-size: 13px; color: var(--text-secondary); margin-bottom: 12px;';
+                    hint.textContent = `Complétez les ${blanks.length} blanc(s) dans l'ordre:`;
+                    card.appendChild(hint);
+
+                    // Show blanks to fill
+                    const blanksContainer = document.createElement('div');
+                    blanksContainer.id = `blanks-container-${exerciseIdx}`;
+                    blanksContainer.style.cssText = 'display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px;';
+                    blanks.forEach((_, idx) => {
+                        const slot = document.createElement('div');
+                        slot.id = `blank-slot-${exerciseIdx}-${idx}`;
+                        slot.style.cssText = 'min-width: 80px; height: 36px; border: 2px dashed var(--border-color); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 13px; color: var(--text-secondary); padding: 4px 8px;';
+                        slot.textContent = `___`;
+                        blanksContainer.appendChild(slot);
+                    });
+                    card.appendChild(blanksContainer);
+
+                    // Word bank: shuffled options
+                    const shuffled = [...blanks].sort(() => Math.random() - 0.5);
+                    const bankContainer = document.createElement('div');
+                    bankContainer.style.cssText = 'display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px;';
+
+                    // Track state
+                    const state = { selectedWords: [], currentSlot: 0 };
+                    window[`texteState_${exerciseIdx}`] = state;
+
+                    shuffled.forEach((word, idx) => {
+                        const wordBtn = document.createElement('button');
+                        wordBtn.className = 'option-btn';
+                        wordBtn.style.cssText = 'padding: 8px 14px; font-size: 13px; width: auto; flex: none;';
+                        wordBtn.textContent = word;
+                        wordBtn.onclick = () => {
+                            if (wordBtn.disabled) return;
+                            wordBtn.disabled = true;
+                            wordBtn.style.opacity = '0.4';
+                            state.selectedWords.push(word);
+                            const slot = document.getElementById(`blank-slot-${exerciseIdx}-${state.currentSlot}`);
+                            if (slot) {
+                                slot.textContent = word;
+                                slot.style.borderStyle = 'solid';
+                                slot.style.color = 'var(--text-primary)';
+                                slot.style.fontWeight = '700';
+                            }
+                            state.currentSlot++;
+                        };
+                        bankContainer.appendChild(wordBtn);
+                    });
+                    card.appendChild(bankContainer);
+
+                    const btn = document.createElement('button');
+                    btn.className = 'btn-primary';
+                    btn.style.cssText = 'width: 100%;';
+                    btn.textContent = 'Vérifier';
+                    btn.onclick = () => {
+                        const isCorrect = state.selectedWords.length === blanks.length &&
+                            state.selectedWords.every((w, i) => w.toLowerCase() === blanks[i].toLowerCase());
+                        const correctAnswer = blanks.join(', ');
+                        this.checkAnswerTexte(exerciseIdx, isCorrect, exercise, correctAnswer);
+                    };
+                    card.appendChild(btn);
+                } else {
+                    // Simple text input fallback
+                    const expected = exercise.answer_fr || exercise.answer || '';
+                    const input = document.createElement('input');
+                    input.type = 'text';
+                    input.placeholder = 'Votre réponse';
+                    input.id = `texte-input-${exerciseIdx}`;
+                    input.style.cssText = 'width: 100%; padding: 14px 16px; margin: 16px 0; border: 2px solid var(--border-color); border-radius: 12px; font-size: 16px; font-family: Nunito, sans-serif; background: var(--bg-primary); color: var(--text-primary);';
+                    card.appendChild(input);
+
+                    const btn = document.createElement('button');
+                    btn.className = 'btn-primary';
+                    btn.style.cssText = 'width: 100%;';
+                    btn.textContent = 'Vérifier';
+                    btn.onclick = () => {
+                        const answer = input.value.trim().toLowerCase();
+                        const isCorrect = answer === expected.toLowerCase();
+                        this.checkAnswerTexte(exerciseIdx, isCorrect, exercise, expected);
+                    };
+                    card.appendChild(btn);
+                }
+                content.appendChild(card);
+            },
+
+            renderAssociationExercise(exercise, exerciseIdx, content) {
+                const card = document.createElement('div');
+                card.className = 'exercise-card';
+                card.id = `exercise-${exerciseIdx}`;
+
+                const title = document.createElement('div');
+                title.className = 'exercise-question';
+                title.textContent = exercise.question_fr || 'Associez les éléments';
+                card.appendChild(title);
+
+                if (exercise.pairs && exercise.pairs.length > 0) {
+                    // Shuffle right items - handle both left_fr/right_fr and left/right formats
+                    const leftItems = exercise.pairs.map(p => p.left_fr || p.left || '');
+                    const rightItems = exercise.pairs.map((p, idx) => ({ text: p.right_fr || p.right || '', correctIdx: idx }));
+                    for (let i = rightItems.length - 1; i > 0; i--) {
+                        const j = Math.floor(Math.random() * (i + 1));
+                        [rightItems[i], rightItems[j]] = [rightItems[j], rightItems[i]];
+                    }
+
+                    const matchingContainer = document.createElement('div');
+                    matchingContainer.className = 'matching-container';
+
+                    const leftColumn = document.createElement('div');
+                    leftColumn.className = 'matching-column';
+                    leftItems.forEach((item, idx) => {
+                        const itemDiv = document.createElement('div');
+                        itemDiv.className = 'matching-item';
+                        itemDiv.textContent = item;
+                        itemDiv.id = `left-${exerciseIdx}-${idx}`;
+                        itemDiv.onclick = () => this.selectMatchingItem(exerciseIdx, 'left', idx, itemDiv);
+                        leftColumn.appendChild(itemDiv);
+                    });
+
+                    const rightColumn = document.createElement('div');
+                    rightColumn.className = 'matching-column';
+                    rightItems.forEach((item, idx) => {
+                        const itemDiv = document.createElement('div');
+                        itemDiv.className = 'matching-item';
+                        itemDiv.textContent = item.text;
+                        itemDiv.id = `right-${exerciseIdx}-${idx}`;
+                        itemDiv.dataset.correctIdx = item.correctIdx;
+                        itemDiv.onclick = () => this.selectMatchingItem(exerciseIdx, 'right', idx, itemDiv);
+                        rightColumn.appendChild(itemDiv);
+                    });
+
+                    matchingContainer.appendChild(leftColumn);
+                    matchingContainer.appendChild(rightColumn);
+                    card.appendChild(matchingContainer);
+
+                    // Initialize matching state
+                    if (!window.matchingState) window.matchingState = {};
+                    window.matchingState[`ex${exerciseIdx}`] = {
+                        leftSelected: null,
+                        rightSelected: null,
+                        matched: new Set(),
+                        pairCount: exercise.pairs.length
+                    };
+                }
+
+                const btn = document.createElement('button');
+                btn.className = 'btn-primary';
+                btn.style.cssText = 'width: 100%; margin-top: 16px;';
+                btn.textContent = 'Vérifier';
+                btn.onclick = () => this.checkAssociationComplete(exerciseIdx, exercise);
+                card.appendChild(btn);
+                content.appendChild(card);
+            },
+
+            selectMatchingItem(exerciseIdx, side, idx, element) {
+                const state = window.matchingState[`ex${exerciseIdx}`];
+                if (!state) return;
+
+                // If already matched, don't allow selection
+                if (element.classList.contains('matched')) return;
+
+                if (side === 'left') {
+                    // Deselect previous left selection
+                    if (state.leftSelected !== null) {
+                        const prev = document.getElementById(`left-${exerciseIdx}-${state.leftSelected}`);
+                        if (prev) prev.classList.remove('selected');
+                    }
+                    state.leftSelected = idx;
+                    element.classList.add('selected');
+                } else {
+                    // Deselect previous right selection
+                    if (state.rightSelected !== null) {
+                        const prev = document.getElementById(`right-${exerciseIdx}-${state.rightSelected}`);
+                        if (prev) prev.classList.remove('selected');
+                    }
+                    state.rightSelected = idx;
+                    element.classList.add('selected');
+                }
+
+                // If both selected, check match
+                if (state.leftSelected !== null && state.rightSelected !== null) {
+                    const rightElement = document.getElementById(`right-${exerciseIdx}-${state.rightSelected}`);
+                    const isCorrect = parseInt(rightElement.dataset.correctIdx) === state.leftSelected;
+
+                    if (isCorrect) {
+                        const leftElement = document.getElementById(`left-${exerciseIdx}-${state.leftSelected}`);
+                        leftElement.classList.add('matched');
+                        rightElement.classList.add('matched');
+                        leftElement.classList.remove('selected');
+                        rightElement.classList.remove('selected');
+                        state.matched.add(state.leftSelected);
+                        state.leftSelected = null;
+                        state.rightSelected = null;
+
+                        // Check if complete
+                        if (state.matched.size === state.pairCount) {
+                            setTimeout(() => this.checkAnswerAssociation(exerciseIdx, true, null), 300);
+                        }
+                    } else {
+                        // Wrong match - shake both
+                        rightElement.classList.add('error');
+                        const leftElement = document.getElementById(`left-${exerciseIdx}-${state.leftSelected}`);
+                        leftElement.classList.add('error');
+                        setTimeout(() => {
+                            rightElement.classList.remove('error');
+                            leftElement.classList.remove('error');
+                            rightElement.classList.remove('selected');
+                            leftElement.classList.remove('selected');
+                            state.leftSelected = null;
+                            state.rightSelected = null;
+                        }, 400);
+                    }
+                }
+            },
+
+            checkAssociationComplete(exerciseIdx, exercise) {
+                const state = window.matchingState[`ex${exerciseIdx}`];
+                if (state && state.matched.size === state.pairCount) {
+                    this.checkAnswerAssociation(exerciseIdx, true, exercise);
+                }
+            },
+
+            checkAnswer(exerciseIdx, selectedIdx, correctIdx, exercise) {
+                const card = document.getElementById(`exercise-${exerciseIdx}`);
+                const buttons = card.querySelectorAll('.option-btn');
+
+                // Mark buttons
+                buttons.forEach((btn, idx) => {
+                    if (idx === correctIdx) {
+                        btn.classList.add('correct');
+                    } else if (idx === selectedIdx && selectedIdx !== correctIdx) {
+                        btn.classList.add('incorrect');
+                    }
+                    btn.disabled = true;
+                });
+
+                const isCorrect = selectedIdx === correctIdx;
+                let xpGained = 0;
+
+                // Safely get the correct answer text
+                const explanation = exercise.explanation_fr || exercise.explanation || null;
+                let correctAnswerText = '';
+                if (exercise.options && exercise.options[correctIdx]) {
+                    const opt = exercise.options[correctIdx];
+                    correctAnswerText = typeof opt === 'object' ? (opt.fr || opt.text || JSON.stringify(opt)) : String(opt);
+                }
+
+                const isRetry = this.lessonPhase === 'retry';
+                if (isCorrect) {
+                    this.userProgress.correctAnswers++;
+                    xpGained = isRetry ? 5 : 10;
+                    this.userProgress.xp += xpGained;
+                    if (!isRetry) this.correctOnFirstTry++;
+                    this.showAnswerSheet(true, 'Correct!', correctAnswerText, explanation);
+                } else {
+                    xpGained = 0;
+                    this.lessonHearts--;
+                    this.mistakesInLesson++;
+                    // During retry, re-add to end of queue so it comes back again
+                    this.failedQuestions.push({
+                        exerciseIdx,
+                        exercise,
+                        correctIdx
+                    });
+                    this.showAnswerSheet(false, 'Bonne réponse:', correctAnswerText, explanation);
+
+                    // Check if hearts reached 0
+                    if (this.lessonHearts === 0) {
+                        setTimeout(() => this.showLessonFailedModal(), 500);
+                        return;
+                    }
+                }
+
+                this.userProgress.totalAnswered++;
+                this.userProgress.dailyGoalProgress++;
+                this.renderHearts();
+                this.updateLevel();
+                this.saveProgress();
+                this.updateUI();
+
+                // Update progress bar - only on correct answers
+                if (isCorrect) {
+                    const totalExercises = this.currentLesson.exercises ? this.currentLesson.exercises.length : 0;
+                    const progressPercent = totalExercises > 0 ? ((this.currentExerciseIndex + 1) / totalExercises) * 100 : 0;
+                    document.getElementById('lesson-progress').style.width = progressPercent + '%';
+                }
+            },
+
+            showAnswerSheet(isCorrect, label, text, explanation) {
+                const sheet = document.getElementById('answer-sheet');
+                const icon = document.getElementById('answer-sheet-icon');
+                const labelEl = document.getElementById('answer-sheet-label');
+                const textEl = document.getElementById('answer-sheet-text');
+                const expEl = document.getElementById('answer-sheet-explanation');
+                const button = document.getElementById('answer-sheet-button');
+
+                sheet.className = `answer-sheet show ${isCorrect ? 'correct' : 'incorrect'}`;
+
+                if (isCorrect) {
+                    icon.innerHTML = '<svg width="48" height="48" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="10" fill="#58CC02"/><polyline points="16 12 10 17 8 15" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+                    labelEl.textContent = '';
+                    textEl.textContent = label;
+                    labelEl.style.display = 'none';
+                } else {
+                    icon.innerHTML = '<svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
+                    labelEl.textContent = label;
+                    textEl.textContent = text;
+                    labelEl.style.display = 'block';
+                }
+
+                if (explanation) {
+                    expEl.textContent = explanation;
+                    expEl.style.display = 'block';
+                } else {
+                    expEl.style.display = 'none';
+                }
+
+                button.textContent = isCorrect ? 'CONTINUER' : 'COMPRIS';
+                button.onclick = () => this.continueAfterAnswer();
+            },
+
+            continueAfterAnswer() {
+                const sheet = document.getElementById('answer-sheet');
+                sheet.classList.remove('show');
+                setTimeout(() => this.nextExercise(), 300);
+            },
+
+            checkAnswerCalcul(exerciseIdx, isCorrect, exercise, correctValue) {
+                const explanation = exercise.explanation_fr || exercise.explanation || null;
+                const displayCorrect = correctValue !== undefined ? String(correctValue) : (exercise.answer !== undefined ? String(exercise.answer) : String(exercise.correct));
+                const isRetry = this.lessonPhase === 'retry';
+                if (isCorrect) {
+                    this.userProgress.correctAnswers++;
+                    this.userProgress.xp += isRetry ? 5 : 10;
+                    if (!isRetry) this.correctOnFirstTry++;
+                    this.showAnswerSheet(true, 'Correct!', displayCorrect, explanation);
+                } else {
+                    this.lessonHearts--;
+                    this.mistakesInLesson++;
+                    this.failedQuestions.push({
+                        exerciseIdx,
+                        exercise,
+                        isCalcul: true
+                    });
+                    this.showAnswerSheet(false, 'Bonne réponse:', displayCorrect, explanation);
+
+                    if (this.lessonHearts === 0) {
+                        setTimeout(() => this.showLessonFailedModal(), 500);
+                        return;
+                    }
+                }
+
+                this.userProgress.totalAnswered++;
+                this.userProgress.dailyGoalProgress++;
+                this.renderHearts();
+                this.updateLevel();
+                this.saveProgress();
+                this.updateUI();
+
+                if (isCorrect) {
+                    const totalExercises = this.currentLesson.exercises ? this.currentLesson.exercises.length : 0;
+                    const progressPercent = totalExercises > 0 ? ((this.currentExerciseIndex + 1) / totalExercises) * 100 : 0;
+                    document.getElementById('lesson-progress').style.width = progressPercent + '%';
+                }
+            },
+
+            checkAnswerTexte(exerciseIdx, isCorrect, exercise, correctAnswer) {
+                const explanation = exercise.explanation_fr || exercise.explanation || null;
+                const displayCorrect = correctAnswer || exercise.answer_fr || exercise.answer || (exercise.blanks ? exercise.blanks.join(', ') : '');
+                const isRetry = this.lessonPhase === 'retry';
+                if (isCorrect) {
+                    this.userProgress.correctAnswers++;
+                    this.userProgress.xp += isRetry ? 5 : 10;
+                    if (!isRetry) this.correctOnFirstTry++;
+                    this.showAnswerSheet(true, 'Correct!', displayCorrect, explanation);
+                } else {
+                    this.lessonHearts--;
+                    this.mistakesInLesson++;
+                    this.failedQuestions.push({
+                        exerciseIdx,
+                        exercise,
+                        isTexte: true
+                    });
+                    this.showAnswerSheet(false, 'Bonne réponse:', displayCorrect, explanation);
+
+                    if (this.lessonHearts === 0) {
+                        setTimeout(() => this.showLessonFailedModal(), 500);
+                        return;
+                    }
+                }
+
+                this.userProgress.totalAnswered++;
+                this.userProgress.dailyGoalProgress++;
+                this.renderHearts();
+                this.updateLevel();
+                this.saveProgress();
+                this.updateUI();
+
+                if (isCorrect) {
+                    const totalExercises = this.currentLesson.exercises ? this.currentLesson.exercises.length : 0;
+                    const progressPercent = totalExercises > 0 ? ((this.currentExerciseIndex + 1) / totalExercises) * 100 : 0;
+                    document.getElementById('lesson-progress').style.width = progressPercent + '%';
+                }
+            },
+
+            checkAnswerAssociation(exerciseIdx, isCorrect, exercise) {
+                if (isCorrect) {
+                    this.userProgress.correctAnswers++;
+                    this.userProgress.xp += 10;
+                    this.correctOnFirstTry++;
+                    this.showAnswerSheet(true, 'Correct!', '', exercise ? exercise.explanation_fr : null);
+                } else {
+                    this.lessonHearts--;
+                    this.mistakesInLesson++;
+                    this.showAnswerSheet(false, 'Incomplet', 'Veuillez compléter tous les appariements', null);
+
+                    if (this.lessonHearts === 0) {
+                        setTimeout(() => this.showLessonFailedModal(), 500);
+                        return;
+                    }
+                }
+
+                this.userProgress.totalAnswered++;
+                this.userProgress.dailyGoalProgress++;
+                this.renderHearts();
+                this.updateLevel();
+                this.saveProgress();
+                this.updateUI();
+
+                if (isCorrect) {
+                    const totalExercises = this.currentLesson.exercises ? this.currentLesson.exercises.length : 0;
+                    const progressPercent = totalExercises > 0 ? ((this.currentExerciseIndex + 1) / totalExercises) * 100 : 0;
+                    document.getElementById('lesson-progress').style.width = progressPercent + '%';
+                }
+            },
+
+            renderRetryPhase(notion, content) {
+                if (this.failedQuestions.length === 0) {
+                    this.completeLesson();
+                    return;
+                }
+
+                // Always show the first failed question (we shift on correct)
+                const failedItem = this.failedQuestions[0];
+                const exercise = failedItem.exercise;
+                const retryExerciseId = 9000 + this.currentExerciseIndex; // unique ID for DOM
+
+                // Retry header
+                const retryBanner = document.createElement('div');
+                retryBanner.style.cssText = 'background: linear-gradient(135deg, #FF6B6B 0%, #FF8C42 100%); color: white; padding: 12px 16px; border-radius: 12px; margin-bottom: 16px; text-align: center; font-weight: 700; font-size: 14px;';
+                retryBanner.textContent = `Revoyons les erreurs (${this.failedQuestions.length} restante${this.failedQuestions.length > 1 ? 's' : ''})`;
+                content.appendChild(retryBanner);
+
+                // Re-render the exercise with unique ID
+                if (exercise.type === 'qcm') {
+                    this.renderQCMExercise(exercise, retryExerciseId, content);
+                } else if (exercise.type === 'vrai_faux') {
+                    this.renderVraiFauxExercise(exercise, retryExerciseId, content);
+                } else if (exercise.type === 'scenario') {
+                    this.renderScenarioExercise(exercise, retryExerciseId, content);
+                } else if (exercise.type === 'calcul') {
+                    this.renderCalculExercise(exercise, retryExerciseId, content);
+                } else if (exercise.type === 'texte_trous') {
+                    this.renderTexteTrousExercise(exercise, retryExerciseId, content);
+                } else if (exercise.type === 'association' || exercise.type === 'matching') {
+                    this.renderAssociationExercise(exercise, retryExerciseId, content);
+                } else {
+                    // Skip unknown types
+                    this.failedQuestions.shift();
+                    this.renderLessonPage();
+                }
+            },
+
+            nextExercise() {
+                const totalExercises = this.currentLesson.exercises ? this.currentLesson.exercises.length : 0;
+
+                if (this.lessonPhase === 'retry') {
+                    // In retry mode: the first failed question was just answered
+                    // Remove it from the list (it was answered — if wrong again, checkAnswer already re-added it)
+                    if (this.failedQuestions.length > 0) {
+                        this.failedQuestions.shift();
+                    }
+                    this.currentExerciseIndex++;
+                    // renderRetryPhase will check if failedQuestions is empty and complete if so
+                    this.renderLessonPage();
+                } else if (this.currentExerciseIndex + 1 >= totalExercises) {
+                    // Finished all exercises
+                    if (this.failedQuestions.length > 0) {
+                        // Switch to retry phase
+                        this.lessonPhase = 'retry';
+                        this.currentExerciseIndex = 0;
+                        this.renderLessonPage();
+                    } else {
+                        // All correct — complete!
+                        this.completeLesson();
+                    }
+                } else {
+                    this.currentExerciseIndex++;
+                    this.renderLessonPage();
+                }
+            },
+
+            skipToNextExercise(exerciseIdx) {
+                this.currentExerciseIndex++;
+                this.renderLessonPage();
+            },
+
+            showLessonFailedModal() {
+                const modalBody = document.getElementById('modal-body');
+                modalBody.innerHTML = `
+                    <div style="text-align: center; padding: 20px 0;">
+                        <div style="font-size: 64px; margin-bottom: 16px;">💔</div>
+                        <h2 style="font-size: 24px; font-weight: 800; margin-bottom: 8px;">Leçon échouée</h2>
+                        <p style="color: var(--text-secondary); margin-bottom: 24px;">Vous avez manqué de cœurs. Réessayez!</p>
+                        <button class="btn-primary" onclick="app.hideModal(); app.startLesson(app.currentLesson);" style="width: 100%; margin-bottom: 12px;">Réessayer</button>
+                        <button class="btn-secondary" onclick="app.hideModal(); app.goToPage('learn'); app.updateUI();" style="width: 100%;">Retour</button>
+                    </div>
+                `;
+                this.showModal();
+            },
+
+            completeLesson() {
+                const notion = this.currentLesson;
+                if (!this.userProgress.completedNotions.includes(notion.id)) {
+                    this.userProgress.completedNotions.push(notion.id);
+                    this.userProgress.completedExercises++;
+
+                    // Calculate bonus XP based on performance
+                    let bonusXP = 0;
+                    if (this.mistakesInLesson === 0) {
+                        bonusXP = 50; // Perfect!
+                    } else if (this.mistakesInLesson <= 2) {
+                        bonusXP = 30;
+                    } else {
+                        bonusXP = 10;
+                    }
+                    this.userProgress.xp += bonusXP;
+
+                    this.updateLevel();
+                    this.saveProgress();
+                }
+
+                this.lessonPhase = 'theory';
+                this.currentExerciseIndex = 0;
+
+                // Show completion modal with confetti and stars
+                setTimeout(() => {
+                    // Trigger confetti
+                    this.triggerConfetti();
+
+                    // Calculate star rating based on mistakes
+                    let stars = 1;
+                    if (this.mistakesInLesson === 0) {
+                        stars = 3; // No mistakes = 3 stars
+                    } else if (this.mistakesInLesson <= 2) {
+                        stars = 2; // 1-2 mistakes = 2 stars
+                    }
+                    // 3+ mistakes = 1 star
+
+                    let bonusXP = 0;
+                    if (this.mistakesInLesson === 0) {
+                        bonusXP = 50;
+                    } else if (this.mistakesInLesson <= 2) {
+                        bonusXP = 30;
+                    } else {
+                        bonusXP = 10;
+                    }
+
+                    const starHTML = [...Array(3)].map((_, i) =>
+                        `<span class="star ${i < stars ? 'filled' : 'empty'}">★</span>`
+                    ).join('');
+
+                    const modalBody = document.getElementById('modal-body');
+                    modalBody.innerHTML = `
+                        <div class="completion-modal">
+                            <div class="completion-emoji">🎉</div>
+                            <h2 class="completion-title">Leçon complétée!</h2>
+                            <div class="star-rating">${starHTML}</div>
+                            <div class="completion-xp">+${bonusXP} XP bonus</div>
+                            <button class="btn-primary" onclick="app.hideModal(); app.renderSkillPath(); app.goToPage('learn'); app.updateUI();" style="width: 100%; margin-top: 20px;">Continuer</button>
+                        </div>
+                    `;
+                    this.showModal();
+                }, 500);
+            },
+
+            triggerConfetti() {
+                const colors = ['#58CC02', '#FFC800', '#FF6B6B', '#1CB0F6', '#FF8C42'];
+                const confettiCount = 40;
+                const modal = document.getElementById('modal-overlay');
+
+                for (let i = 0; i < confettiCount; i++) {
+                    const confetti = document.createElement('div');
+                    confetti.style.cssText = `
+                        position: fixed;
+                        left: ${Math.random() * 100}%;
+                        top: -10px;
+                        width: ${5 + Math.random() * 5}px;
+                        height: ${5 + Math.random() * 5}px;
+                        background: ${colors[Math.floor(Math.random() * colors.length)]};
+                        border-radius: ${Math.random() > 0.5 ? '50%' : '0'};
+                        z-index: 2050;
+                        animation: confettiFall ${2 + Math.random() * 1}s ease-in forwards;
+                        animation-delay: ${Math.random() * 0.3}s;
+                    `;
+                    document.body.appendChild(confetti);
+
+                    // Remove after animation
+                    setTimeout(() => confetti.remove(), 3500);
+                }
+            },
+
+            showXPFlyout(xpAmount, x, y) {
+                const flyout = document.createElement('div');
+                flyout.className = 'xp-flyout';
+                flyout.textContent = `+${xpAmount} XP`;
+                flyout.style.left = x + 'px';
+                flyout.style.top = y + 'px';
+                document.body.appendChild(flyout);
+
+                setTimeout(() => flyout.remove(), 1500);
+            },
+
+            showModal() {
+                const modal = document.getElementById('modal-overlay');
+                if (modal) modal.classList.add('active');
+            },
+
+            hideModal() {
+                const modal = document.getElementById('modal-overlay');
+                if (modal) modal.classList.remove('active');
+            },
+
+            updateLevel() {
+                const xpThresholds = [0, 100, 250, 450, 700, 1000, 1350, 1750, 2200, 2700];
+                for (let i = xpThresholds.length - 1; i >= 0; i--) {
+                    if (this.userProgress.xp >= xpThresholds[i]) {
+                        this.userProgress.level = i + 1;
+                        break;
+                    }
+                }
+            },
+
+            updateUI() {
+                // Home page
+                document.getElementById('streak-days').textContent = `${this.userProgress.streakDays} jour(s) consécutif(s)`;
+                const dailyPercent = Math.min((this.userProgress.dailyGoalProgress / 5) * 100, 100);
+                document.getElementById('daily-progress').style.width = dailyPercent + '%';
+                document.getElementById('daily-text').textContent = `${this.userProgress.dailyGoalProgress}/5 exercices`;
+                document.getElementById('home-level').textContent = this.userProgress.level;
+                document.getElementById('home-xp').textContent = this.userProgress.xp;
+                document.getElementById('home-lessons').textContent = this.userProgress.completedExercises;
+                const homeAccuracy = this.userProgress.totalAnswered > 0
+                    ? Math.round((this.userProgress.correctAnswers / this.userProgress.totalAnswered) * 100)
+                    : 0;
+                document.getElementById('home-accuracy').textContent = homeAccuracy + '%';
+
+                // Stats page
+                document.getElementById('total-xp').textContent = this.userProgress.xp;
+                document.getElementById('stats-level').textContent = this.userProgress.level;
+
+                const accuracy = this.userProgress.totalAnswered > 0
+                    ? Math.round((this.userProgress.correctAnswers / this.userProgress.totalAnswered) * 100)
+                    : 0;
+                document.getElementById('accuracy-bar').style.width = accuracy + '%';
+                document.getElementById('correct-count').textContent = `${this.userProgress.correctAnswers}/${this.userProgress.totalAnswered}`;
+                document.getElementById('accuracy-percent').textContent = accuracy + '%';
+
+                // Profile page
+                document.getElementById('profile-name').textContent = 'Apprenant';
+                document.getElementById('profile-level').textContent = `Niveau ${this.userProgress.level}`;
+                document.getElementById('profile-xp').textContent = this.userProgress.xp;
+                document.getElementById('profile-completed').textContent = this.userProgress.completedExercises;
+                document.getElementById('profile-streak').textContent = `${this.userProgress.streakDays} 🔥`;
+
+                // Category progress
+                this.updateCategoryProgress();
+            },
+
+            updateCategoryProgress() {
+                const container = document.getElementById('category-progress');
+                container.innerHTML = '';
+
+                if (!window.FinanceData || !window.FinanceData.notions) return;
+
+                const categories = {};
+                window.FinanceData.notions.forEach(notion => {
+                    if (!categories[notion.category]) {
+                        categories[notion.category] = { total: 0, completed: 0 };
+                    }
+                    categories[notion.category].total++;
+                    if (this.userProgress.completedNotions.includes(notion.id)) {
+                        categories[notion.category].completed++;
+                    }
+                });
+
+                const catMeta = window.FinanceData.categories || {};
+
+                Object.keys(categories).sort().forEach(cat => {
+                    const data = categories[cat];
+                    const percent = (data.completed / data.total) * 100;
+                    const catColor = catMeta[cat]?.color || '#58CC02';
+
+                    const card = document.createElement('div');
+                    card.className = 'stat-card';
+                    card.style.marginBottom = '12px';
+                    card.innerHTML = `
+                        <div class="stat-card-title">${catMeta[cat]?.name_fr || cat}</div>
+                        <div class="stat-bar">
+                            <div class="stat-bar-fill" style="width: ${percent}%; background: ${catColor}"></div>
+                        </div>
+                        <div class="stat-bar-label">
+                            <span>${data.completed}/${data.total}</span>
+                            <span>${Math.round(percent)}%</span>
+                        </div>
+                    `;
+                    container.appendChild(card);
+                });
+            },
+
+            submitCurrentAnswer() {
+                // Find the selected option button
+                const selectedBtn = document.querySelector('.option-btn.selected:not(.correct):not(.incorrect)');
+                if (selectedBtn) {
+                    selectedBtn.click();
+                }
+            },
+
+            goToPage(pageName, navEl) {
+                document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+                const page = document.getElementById(`${pageName}-page`);
+                if (page) page.classList.add('active');
+
+                document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+                if (navEl) {
+                    navEl.classList.add('active');
+                } else {
+                    document.querySelectorAll('.nav-item').forEach(item => {
+                        if (item.getAttribute('data-page') === pageName) {
+                            item.classList.add('active');
+                        }
+                    });
+                }
+
+                // Hide bottom nav during lessons, show otherwise
+                const bottomNav = document.querySelector('.bottom-nav');
+                if (bottomNav) {
+                    bottomNav.style.display = pageName === 'lesson' ? 'none' : 'flex';
+                }
+
+                // Also hide any lingering answer sheet
+                const sheet = document.getElementById('answer-sheet');
+                if (sheet) sheet.classList.remove('show');
+
+                this.currentPage = pageName;
+                window.scrollTo(0, 0);
+            },
+
+            toggleTheme() {
+                const current = document.documentElement.getAttribute('data-theme');
+                const newTheme = current === 'light' ? 'dark' : 'light';
+                document.documentElement.setAttribute('data-theme', newTheme);
+                localStorage.setItem('theme', newTheme);
+                this.updateThemeToggle();
+            },
+
+            updateThemeToggle() {
+                const toggle = document.getElementById('theme-toggle');
+                const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+                if (isDark) {
+                    toggle.classList.add('active');
+                } else {
+                    toggle.classList.remove('active');
+                }
+            },
+
+            exportProgress() {
+                const data = JSON.stringify(this.userProgress, null, 2);
+                const blob = new Blob([data], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `financequest-progress-${new Date().toISOString().split('T')[0]}.json`;
+                a.click();
+                alert('Progrès exporté!');
+            },
+
+            resetProgress() {
+                this.userProgress = {
+                    completedNotions: [],
+                    currentNotion: null,
+                    xp: 0,
+                    level: 1,
+                    streakDays: 0,
+                    completedExercises: 0,
+                    correctAnswers: 0,
+                    totalAnswered: 0,
+                    lastActivityDate: null,
+                    dailyGoalMetDays: 0,
+                    dailyGoalProgress: 0
+                };
+                this.saveProgress();
+                this.updateUI();
+                this.renderSkillPath();
+                alert('Progression réinitialisée');
+            }
+        };
+
+        // Initialize app when DOM is ready
+        document.addEventListener('DOMContentLoaded', () => app.init());
+    </script>
+</body>
+</html>
